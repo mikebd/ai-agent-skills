@@ -83,6 +83,11 @@ Persistent non-workflow lanes:
 - `__audit`: ongoing system health, periodic checks, and operational audits.
 - `__discovery`: durable environment, system, or infrastructure discovery
   findings that outlive any single branch of work.
+- `__documentation`: documentation developed as a deliverable for readers
+  other than the BC's own sessions, such as a primer, guide or presentation.
+  It is derived from the working records, not authoritative: sessions in the
+  same root take no direction from it, and its content is acted on only when
+  editing it.
 - `__incident`: the response to an incident that arrives from outside, such
   as a vendor or upstream security disclosure or a third-party outage: what
   it means for us, what is exposed, what has to change, and the record of
