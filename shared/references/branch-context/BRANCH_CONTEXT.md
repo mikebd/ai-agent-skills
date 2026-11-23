@@ -83,6 +83,17 @@ Persistent non-workflow lanes:
 - `__audit`: ongoing system health, periodic checks, and operational audits.
 - `__discovery`: durable environment, system, or infrastructure discovery
   findings that outlive any single branch of work.
+- `__incident`: the response to an incident that arrives from outside, such
+  as a vendor or upstream security disclosure or a third-party outage: what
+  it means for us, what is exposed, what has to change, and the record of
+  changing it. Distinct from `__triage`, which starts from a failure that
+  surfaced in our own systems.
+  - Incident BCs are usually named for the incident rather than a branch, so
+    they are selected by explicit direction rather than branch resolution.
+  - One workable layout, not a requirement:
+    `__incident/<YYYY-MM-DD>/<topic>/`. Date it by the day the incident was
+    disclosed, not the day the BC was opened.
+  - Keep what the source claims apart from what we verified ourselves.
 - `__operations`: durable operational knowledge: safe and effective
   procedures for running, maintaining, and intervening in systems, and the
   tooling that supports them, informed by their infrastructure, code, data,
@@ -93,7 +104,8 @@ Persistent non-workflow lanes:
 - `__triage`: first-response investigation of a reported failure or
   incident, such as a broken CI run: its cause, impact and owner, and the
   disposition (a fix in the owning repository, a ticket, follow-up work, or
-  closing it as a one-off). Reactive, unlike `_research`.
+  closing it as a one-off). Reactive, unlike `_research`. A failure that
+  arrives from outside belongs in `__incident`.
   - Triage BCs are usually named for the incident rather than a branch, so
     they are selected by explicit direction rather than branch resolution.
   - One workable layout, not a requirement:
