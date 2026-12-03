@@ -28,6 +28,7 @@ working repository. If no root resolves, proceed normally without BC.
   - [PR description exception](#pr-description-exception)
   - [Issue tracker exception](#issue-tracker-exception)
 - [Reading](#reading)
+- [Variant branches](#variant-branches)
 - [Instruction freshness](#instruction-freshness)
 - [Writing and lifecycle](#writing-and-lifecycle)
 - [Work breakdown structures](#work-breakdown-structures)
@@ -273,13 +274,51 @@ at that path, search fallback lanes at the same path in this order: `__audit`,
 prefer shared files, then repository-local files. Do not select a BC because
 its branch name is similar, its topic, WBS, or history appears relevant, or it
 happens to be in a fallback lane. A different branch path may be selected only
-through an explicit user, runtime, or bootstrap override. Inspect other files
-under the resolved BC path only when they are relevant to the task.
+through an explicit user, runtime, or bootstrap override, or when the BC
+declares the current branch as one of its
+[variant branches](#variant-branches). Inspect other files under the resolved
+BC path only when they are relevant to the task.
 
 When an effective individual BC contains `WBS.md`, read it after `CONTEXT.md`
 and `STATE.md` before selecting, planning, or implementing work. Read only the
 captured plans relevant to the selected work packages or directly relevant
 unassociated work unless broader plan history is needed.
+
+## Variant branches
+
+One branch per BC is the default. A BC may also serve several product
+branches when one body of work is delivered in slices: a branch per target
+(such as an environment, region or account) as a change is rolled out, or a
+separate branch for a slice that should merge on its own. Work with its own
+goal and decisions gets its own BC instead, linked with `Prev BC` and
+`Next BC`.
+
+- Name a variant `<branch-path>-<suffix>`, where `<branch-path>` is the BC's
+  own path (the base). The suffix is one or more hyphen-separated parts:
+  a slug naming a deliverable, labels whose values the work is delivered
+  across (an environment is one such label), or a slug followed by labels.
+  Use the product repository's own names for label values; where it has
+  more than one name for a value, the declaration settles which. Do not use
+  work-package identifiers in suffixes: they mean nothing outside the BC.
+- A BC opts in by declaring, in a `Variant branches` entry near the top of
+  its `CONTEXT.md`, the variant names or the pattern it accepts, for
+  example `<branch-path>[-<slug>]-<env>` with the values `<env>` takes.
+  Track each variant's status in `STATE.md`.
+- The base branch need not exist in the product repository.
+- A variant has no BC of its own. Keep all content at the base path, never
+  create BC directories at a variant's path, and move the base BC as a whole
+  in lane transitions.
+- A variant may deliver one or more work packages, or none of them. Where it
+  does deliver packages, name the branch in their delivery boundary; neither
+  the branch nor the package needs a one-to-one counterpart.
+
+To resolve from a variant: when no BC exists at the current `<branch-path>`
+in any lane, drop trailing `-<segment>` parts one at a time, never past a
+`/`, and search each shorter path in the lane order given in
+[Reading](#reading). Stop at the first path that holds a BC. Select it only
+if its `CONTEXT.md` declares variant branches and the current branch matches
+the declaration; otherwise BC is unresolved. The base path then stands in
+for `<branch-path>` in reading, writing, plan capture and links.
 
 ## Instruction freshness
 
@@ -419,10 +458,11 @@ selecting a BC just to store the plan.
 
 For this purpose, an effective individual BC is the one selected for the
 current task during normal BC resolution before explicit Plan Mode. It must be
-at the current `<branch-path>` unless an explicit user, runtime, or bootstrap
-override selected another branch path. Reading a historical or fallback record
-does not by itself make it an effective capture target; do not search for or
-select a BC after plan approval merely to store the plan.
+at the current `<branch-path>`, or at the base path of a declared
+[variant branch](#variant-branches), unless an explicit user, runtime, or
+bootstrap override selected another branch path. Reading a historical or
+fallback record does not by itself make it an effective capture target; do not
+search for or select a BC after plan approval merely to store the plan.
 
 The lane does not affect capture eligibility. When the effective individual BC
 is in `_done`, capture an approved review or follow-up plan there rather than
