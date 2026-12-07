@@ -125,4 +125,52 @@ the reviewed commit.
 - In the user's prompts, `CR` and `Rabbit` mean CodeRabbit. If `CR` could
   instead mean code review, ask.
 - Mention CodeRabbit as `@coderabbitai` in any comment meant for it, such as
-  a reply on its thread or a request to re-review.
+  a reply on its thread or a request to re-review. Leave the handle out of
+  comments meant for people: it counts as a mention even in a code span, and
+  each mention counts against its chat limit. Replies in its own review
+  threads reach it without a mention.
+- Look up a command in the
+  [command reference](https://docs.coderabbit.ai/reference/review-commands)
+  before posting it; `@coderabbitai help` would post a comment. Many commands
+  change the pull request, not only the conversation: a top-level `resolve`
+  closes all of its threads, `resolve` and `approve` can approve, and
+  commands that write code, such as `fix comments`, `fix-ci`, `autofix` and
+  `generate unit tests`, push commits or open pull requests. When asking to
+  post one, say what it will change.
+- What you tell it can become a
+  [learning](https://docs.coderabbit.ai/knowledge-base/learnings) that shapes
+  its later reviews. By default a learning is applied without review and, in
+  a private repository, can shape reviews across the whole organization.
+  Don't state a general rule or preference to it unless the user means it to
+  apply to future reviews, and tell the user when its reply shows "Learnings
+  added".
+- To tell whether it is active on a pull request, look for its `CodeRabbit`
+  check or its walkthrough comment. By default it skips drafts and pull
+  requests that don't target the default branch, stacked ones included, and
+  pauses after five reviewed commits; the repository's `.coderabbit.yaml` and
+  the organization's settings can change this.
+- It answers asynchronously. After asking for a review, wait for the
+  `CodeRabbit` check to finish; after any other request, wait for its reply.
+- When deduplicating, read its walkthrough comment and the collapsed sections
+  of its comments and review bodies, which can hold findings it didn't post
+  inline.
+- By default it appends a summary to the description after each review, and
+  `@coderabbitai` text in a description instructs it: `ignore` skips its
+  automatic reviews, and `summary` marks where the summary goes. Keep these
+  when editing a description, and add one only with the user's agreement.
+- Each review uses a per-developer
+  [review allowance](https://docs.coderabbit.ai/management/rate-limits);
+  once it runs out, reviews stop until it refills or, where the organization
+  pays for overages, are billed. Opening a pull request, each push, a
+  force-push or rebase, marking a draft ready, and each `review` or
+  `full review` command count; chat doesn't. Push a set of fixes once rather
+  than one at a time, and don't request a review of a push it will review
+  anyway. A draft isn't reviewed until it is marked ready.
+- For a trivial pull request, suggest `@coderabbitai ignore` in the
+  description, and include it only if the user agrees. Trivial means no
+  change in behavior: typo or wording fixes, comments, formatting. A small
+  change to code, configuration, CI, dependencies or infrastructure is not
+  trivial. Put it in the description when creating the pull request, since
+  the first review starts when it opens. A skipped review still passes a
+  required `CodeRabbit` check, and `@coderabbitai review` can request one
+  later.
