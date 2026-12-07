@@ -11,6 +11,8 @@ Read and apply this document when:
 - drafting review comments for the user to approve before posting
 - drafting or posting a reply to review feedback on a pull request, for
   example a summary of what was addressed and what wasn't
+- drafting or posting a comment addressed to CodeRabbit (`CR`, `Rabbit`),
+  such as a reply on its thread or a request to re-review
 - drafting, writing, or editing a pull request's description
 
 ## Any text posted to a pull request
@@ -117,3 +119,10 @@ the reviewed commit.
 - When the agent bootstrap enables a separate context system with its own
   rule for description links (for example Branch Context's first-line link),
   follow that rule.
+
+## CodeRabbit
+
+- In the user's prompts, `CR` and `Rabbit` mean CodeRabbit. If `CR` could
+  instead mean code review, ask.
+- Mention CodeRabbit as `@coderabbitai` in any comment meant for it, such as
+  a reply on its thread or a request to re-review.
