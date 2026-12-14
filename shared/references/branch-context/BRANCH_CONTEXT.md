@@ -492,14 +492,28 @@ example, `plans/004-brief-slug.md`), so the approver sees the capture path
 before approving. Capture uses exactly the stated number and slug. This does
 not apply when the plan creates a new BC, because no plan is captured there.
 
-At capture, append the original prompt to the captured plan as an
-`## Original prompt` addendum: the user's exact, unedited prompt that
-initiated the explicit Plan Mode request, in a fenced block. Do not
-paraphrase, summarize, or correct it. The purpose is to give reviewers the
-literal prompt that led to the approved plan, not only the final plan, so they
-can consider alternative initial prompts or be inspired by the one used. The
-addendum is a provenance record, not part of the plan's substantive content:
-it is written once at capture and is not revised as the plan is groomed.
+At capture, append an `## Original prompt` addendum to the captured plan,
+recording the input that led to it. The purpose is to give reviewers the
+literal input behind the approved plan, not only the final plan, so they can
+consider alternative inputs or be inspired by the one used. Record:
+
+- Each agent response the prompt builds on, oldest first, under an
+  `### Agent response` heading. A prompt builds on a response when it cannot
+  be understood without it: it accepts, amends or refers to what the response
+  proposed (for example `make the change` or `do option 2, but skip the
+  tests`). The response is then often the real input to the plan. Record the
+  response's text as the user saw it, in full, without tool calls or their
+  output. A prompt that stands on its own needs no response.
+- Then, under a `### User prompt` heading, the user's exact, unedited prompt
+  that initiated the explicit Plan Mode request.
+
+Put each item in its own fenced block, using a fence longer than any fence
+inside it. Do not paraphrase, summarize, or correct any of them. If a
+response the prompt builds on is no longer available verbatim, for example
+after context compaction, say so in place of its block rather than
+reconstructing it. The addendum is a provenance record, not part of the plan's
+substantive content: it is written once at capture and is not revised as the
+plan is groomed.
 
 When a WBS exists, link a plan to each existing work package it materially
 advances. Do not create a work package solely to capture or attach a plan,
