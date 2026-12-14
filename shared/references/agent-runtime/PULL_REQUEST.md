@@ -127,8 +127,10 @@ the reviewed commit.
 - Mention CodeRabbit as `@coderabbitai` in any comment meant for it, such as
   a reply on its thread or a request to re-review. Leave the handle out of
   comments meant for people: it counts as a mention even in a code span, and
-  each mention counts against its chat limit. Replies in its own review
-  threads reach it without a mention.
+  each mention counts against its chat limit. With `chat.auto_reply` on (the
+  default), replies in its own review threads reach it without a mention;
+  when the configuration turns it off, it answers only when mentioned, even
+  there.
 - Look up a command in the
   [command reference](https://docs.coderabbit.ai/reference/review-commands)
   before posting it; `@coderabbitai help` would post a comment. Many commands
@@ -144,13 +146,18 @@ the reviewed commit.
   Don't state a general rule or preference to it unless the user means it to
   apply to future reviews, and tell the user when its reply shows "Learnings
   added".
-- To tell whether it is active on a pull request, look for its `CodeRabbit`
-  check or its walkthrough comment. By default it skips drafts and pull
-  requests that don't target the default branch, stacked ones included, and
-  pauses after five reviewed commits; the repository's `.coderabbit.yaml` and
-  the organization's settings can change this.
+- To tell whether it is active on a pull request, look for its walkthrough
+  comment or its reviews. Its `CodeRabbit` check can be missing
+  (`reviews.commit_status`) or unreadable with the token in use. By default
+  it skips drafts and pull requests that don't target the default branch,
+  stacked ones included, and pauses after five reviewed commits;
+  `reviews.auto_review.base_branches` adds base branches to review. The
+  repository's `.coderabbit.yaml` and the organization's settings, including
+  a central `coderabbit` repository, can change any of this: read the
+  configuration before relying on a default.
 - It answers asynchronously. After asking for a review, wait for the
-  `CodeRabbit` check to finish; after any other request, wait for its reply.
+  `CodeRabbit` check to finish or, without one, for its review or updated
+  walkthrough; after any other request, wait for its reply.
 - When deduplicating, read its walkthrough comment and the collapsed sections
   of its comments and review bodies, which can hold findings it didn't post
   inline.
