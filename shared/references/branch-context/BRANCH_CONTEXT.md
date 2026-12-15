@@ -343,6 +343,15 @@ otherwise, preserve the `<branch-path>` suffix, and update self-references in
 the moved content, including script paths and examples. Do not rewrite
 historical records that intentionally describe the original move.
 
+Move a BC with a move command, never by writing new copies and deleting the
+originals: recreated files can drift from the originals and break Git's
+rename tracking. When the BC is in a Git working tree, use `git mv` (as
+`git -C <bc-root> mv` when the BC root is its own repository), creating the
+destination's parent directories first. It moves the files unchanged, along
+with any untracked files in a moved directory, and stages the move so Git
+reports it as a rename. Otherwise, use a filesystem move. Update
+self-references after the move, not during it.
+
 ## Work breakdown structures
 
 A BC work breakdown structure (`WBS`) is an optional, living delivery map for
