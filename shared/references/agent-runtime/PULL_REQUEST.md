@@ -147,10 +147,11 @@ the reviewed commit.
   apply to future reviews, and tell the user when its reply shows "Learnings
   added".
 - To tell whether it is active on a pull request, look for its walkthrough
-  comment or its reviews. Its `CodeRabbit` check can be missing
-  (`reviews.commit_status`) or unreadable with the token in use. By default
+  comment or its reviews. On GitHub its `CodeRabbit` check also shows a
+  review's progress, but the check can be turned off
+  (`reviews.review_progress`) or unreadable with the token in use. By default
   it skips drafts and pull requests that don't target the default branch,
-  stacked ones included, and pauses after five reviewed commits;
+  stacked ones included, and pauses after five reviewed pushes;
   `reviews.auto_review.base_branches` adds base branches to review. The
   repository's `.coderabbit.yaml` and the organization's settings, including
   a central `coderabbit` repository, can change any of this: read the
