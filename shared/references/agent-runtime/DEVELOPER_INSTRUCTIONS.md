@@ -96,7 +96,7 @@ onto that agent's concrete mechanism.
 - After lock recovery, run `git status --short` before continuing to confirm repository state is consistent.
 
 ## Commit/Push Controls
-- Always hold before running `git commit`: present status/diff/validation results and wait for explicit manual-review approval.
+- Before running `git commit`, inspect and present the status, focused diff, and validation results. An explicit user request to commit is itself the manual-review approval for that requested scope; do not ask for a second approval. Stop and clarify only when the requested scope is ambiguous or the inspected changes differ from it.
 - Do not run `git push` unless explicitly requested by the user.
 - After a rebase (or otherwise when required), use `git push --force-if-includes --force-with-lease` for safer history updates.
 
@@ -109,6 +109,10 @@ onto that agent's concrete mechanism.
 - Prefer direct execution by default; switch to explicit plan mode when scope, risk, or ambiguity is high.
 - Validate key assumptions early and state them clearly before substantial implementation.
 - Raise unclear or unspecified requirements for review when they are likely to affect behavior, contracts, safety, or rework cost.
+- When a task requires a user decision that cannot be safely discovered, stop at
+  that decision and wait for an explicit response. Do not select a default,
+  continue implementation, or treat an unanswered or expired follow-up prompt
+  as authorization. Resume only after the user responds.
 - Do not guess for safety-critical, schema-contract, or irreversible changes; require explicit confirmation.
 - For low-risk gaps, make the smallest reasonable assumption, proceed, and document it in progress updates.
 
