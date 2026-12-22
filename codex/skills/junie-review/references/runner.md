@@ -79,10 +79,14 @@ tree and pre-existing local file permissions remain. Brave Mode does not
 replace the reviewer tool restrictions. The runner compares Git HEAD, branch,
 real index entries, staged changes and non-ignored changed/untracked file
 contents before and after each round. It ignores index stat/cache refreshes
-and treats intent-to-add markers (`git add -N`) as equivalent to untracked
-files. This permits concurrent manual visual diff preparation without warnings
-or an unnecessary paid retry, provided file contents and actual staging do not
-change. If the index changes during collection, the runner retries the local
+and treats intent-to-add markers as equivalent to untracked files. For manual
+visual diff preparation, use `git add -N --ignore-removal .` from the worktree
+root: plain `git add -N .` can also stage tracked-file deletions, including the
+old path of a renamed file. Such deletions are real staging changes, not
+intent-to-add markers. The runner stops if they occur during a review, even
+when the working-tree contents are unchanged. The recommended command permits
+concurrent visual diff preparation without changing actual staging.
+If the index changes during collection, the runner retries the local
 snapshot up to three total attempts to avoid mixing index versions. Persistent
 instability halts the workflow; no paid round is retried automatically.
 All other detected discrepancies halt the workflow; never automatically

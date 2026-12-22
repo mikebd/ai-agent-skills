@@ -215,6 +215,38 @@ class ReviewTests(unittest.TestCase):
         self.assertNotEqual(before, review.snapshot(self.project))
         self.assertNotEqual(before["index"], review.snapshot(self.project)["index"])
 
+    def test_visual_diff_preparation_preserves_unstaged_rename(self):
+        (self.project / "calculator.py").rename(self.project / "renamed.py")
+        before = review.snapshot(self.project)
+
+        def manual_compare(*args, **kwargs):
+            code = self.fake_execute(*args, **kwargs)
+            if "--json-output-file" in args[0]:
+                repo_git(self.project, "add", "-N", "--ignore-removal", ".")
+            return code
+
+        self.assertEqual("Finding F1", self.run_fake(execute=manual_compare))
+        self.assertEqual(before, review.snapshot(self.project))
+        self.assertEqual(b"", repo_git(self.project, "diff", "--cached").stdout)
+        self.assertIn(b"renamed.py", repo_git(self.project, "ls-files", "--stage", "--", "renamed.py").stdout)
+
+    def test_plain_intent_to_add_stages_deletion_and_halts_review(self):
+        (self.project / "calculator.py").rename(self.project / "renamed.py")
+        before = review.snapshot(self.project)
+
+        def manual_compare(*args, **kwargs):
+            code = self.fake_execute(*args, **kwargs)
+            if "--json-output-file" in args[0]:
+                repo_git(self.project, "add", "-N", ".")
+            return code
+
+        with self.assertRaisesRegex(review.ReviewError, "Worktree or Git index changed"):
+            self.run_fake(execute=manual_compare)
+        after = review.snapshot(self.project)
+        self.assertEqual(before["files"], after["files"])
+        self.assertNotEqual(before["staged"], after["staged"])
+        self.assertEqual(b"D\tcalculator.py\n", repo_git(self.project, "diff", "--cached", "--name-status").stdout)
+
     def test_staged_empty_file_is_not_an_intent_to_add_marker(self):
         (self.project / "empty.py").touch()
         before = review.snapshot(self.project)

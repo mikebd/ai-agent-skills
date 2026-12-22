@@ -18,8 +18,10 @@ user's interactive session.
   untracked changes. Do not stage or alter the index. If the patch includes
   unrelated work, keep it out of the review and fixes; stop for clarification
   when a safe scope cannot be identified. The helper accepts explicit paths.
-  The user may run a visual diff workflow using `git add -N` during review;
-  intent-to-add markers alone are not staged content or a reason to interrupt.
+  The user may use `git add -N --ignore-removal .` for visual diff preparation
+  during review. Intent-to-add markers alone are not a reason to interrupt;
+  actual staging changes, including deletions staged by plain `git add -N .`,
+  are. Do not run these commands on the user's behalf without authorization.
 - When Branch Context is enabled, resolve it according to `BRANCH_CONTEXT.md`,
   including fallback and done lanes. Read the effective context and select the
   captured approved implementation plan(s) that actually governed the patch;

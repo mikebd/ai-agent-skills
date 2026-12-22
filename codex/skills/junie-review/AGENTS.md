@@ -37,9 +37,11 @@ unrelated project. Read [README.md](README.md), [SKILL.md](SKILL.md), and
   cannot bypass overrides. Keep tool response sizes and execution times bounded.
 - Treat the user's index as owned by the user. Snapshot semantic index entries
   and changed file contents, ignoring stat/cache refreshes and intent-to-add
-  markers (`git add -N`) created before or during a review. Detect actual
-  staging, file changes and HEAD/branch changes without restoring or resetting
-  anything. A genuinely staged empty file is not an intent-to-add marker.
+  markers created before or during a review. Detect actual staging changes
+  (including deletions), file changes and HEAD/branch changes without restoring
+  or resetting anything. A genuinely staged empty file or deletion is not an
+  intent-to-add marker. Document `git add -N --ignore-removal .` for visual
+  diff preparation; plain `git add -N .` can stage tracked-file deletions.
 - Do not present the reviewer profile or change detection as OS-level isolation.
   Preserve secret screening before dispatch and sanitize diagnostics; neither
   Git history nor the temporary review artifacts are inherently safe to share.
