@@ -97,8 +97,10 @@ specific missing evidence when the interface cannot answer a question.
 - The runner checks actual model, effort and session evidence. If the requested
   model becomes unavailable or evidence is incomplete, the review stops.
 - Before and after each round, the runner checks worktree and Git index state.
-  Manual visual-diff preparation using `git add -N` is compatible before or
-  during review. Real staging or detected content changes interrupt the review;
+  For manual visual-diff preparation before or during review, use
+  `git add -N --ignore-removal .`. Plain `git add -N .` can stage deletions of
+  tracked files, even though new files receive only intent-to-add markers.
+  Real staging changes or detected content changes interrupt the review;
   nothing is automatically restored.
 - Review inputs are sent to JetBrains AI. Local private artifacts and Junie
   session history may contain source and review evidence. Do not share secrets,
