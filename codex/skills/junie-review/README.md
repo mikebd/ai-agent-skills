@@ -1,9 +1,10 @@
 # Independent Junie review
 
-`junie-review` lets Codex engage JetBrains Junie CLI as an independent reviewer
-of uncommitted changes before opening a pull request. It replaces manual
-copying of patches, findings and follow-up responses between agents, while
-keeping implementation decisions and fixes with Codex.
+`junie-review` lets Codex engage [JetBrains Junie CLI](https://junie.jetbrains.com/docs/junie-cli.html)
+as an independent reviewer of uncommitted changes before opening a pull
+request. It replaces manual copying of patches, findings and follow-up
+responses between agents, while keeping implementation decisions and fixes
+with Codex.
 
 ## Table of contents
 
