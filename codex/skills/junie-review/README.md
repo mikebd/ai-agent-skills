@@ -109,6 +109,29 @@ specific missing evidence when the interface cannot answer a question.
 
 For detailed runner behavior, see [runner.md](references/runner.md).
 
+## Alternatives
+
+This skill is tailored to Codex-driven implementation with Junie as a
+separate reviewer. Other open-source tools may be a better fit depending on
+the agents, review workflow and permissions you prefer:
+
+| Project | License | Consider it when you want... |
+| --- | --- | --- |
+| [acRelay](https://github.com/kyungseo/acrelay) | Apache-2.0 | Bounded, traceable reviews of plans or selected files between Claude Code and Codex. |
+| [Adversarial Review](https://github.com/ng/adversarial-review) | MIT | Multiple reviewers challenging each other's findings, with automated fixes and verification. |
+| [codex-review](https://github.com/cloudsignal/codex-review) | MIT | Read-only Codex reviews of plans and implementations, with resumable threads and usage reporting. |
+| [OpenAI Codex plugin for Claude Code](https://github.com/openai/codex-plugin-cc) | Apache-2.0 | Codex as an external reviewer within an existing Claude Code workflow. |
+| [second-opinion](https://github.com/jensvanbellen/second-opinion) | MIT | A lightweight reciprocal second opinion between Claude Code and Codex. |
+| [Vet](https://github.com/imbue-ai/vet) | AGPL-3.0 | Model-flexible verification of code changes and alignment with user intent. |
+
+Junie also offers [native review and review-fix workflows](https://junie.jetbrains.com/docs/parameters.html#version-control-options).
+Consider these when Junie is your primary agent or you want Junie to own the
+fixes as well as the review.
+
+These are alternatives based on their documented capabilities, not tested
+drop-in replacements or endorsements. Check each project's current model
+support, cost, data handling, permissions and Git behavior before adoption.
+
 ## Development
 
 Read the [maintenance guide](AGENTS.md) before changing the skill. From this
