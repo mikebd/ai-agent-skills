@@ -5,6 +5,16 @@ of uncommitted changes before opening a pull request. It replaces manual
 copying of patches, findings and follow-up responses between agents, while
 keeping implementation decisions and fixes with Codex.
 
+## Table of contents
+
+- [Getting started](#getting-started)
+- [How it works](#how-it-works)
+- [Why Git MCP?](#why-git-mcp)
+- [Safety and costs](#safety-and-costs)
+- [Troubleshooting](#troubleshooting)
+- [Alternatives](#alternatives)
+- [Development](#development)
+
 ## Getting started
 
 Requirements:
