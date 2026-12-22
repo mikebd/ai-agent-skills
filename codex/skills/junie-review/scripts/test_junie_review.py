@@ -60,7 +60,7 @@ class ReviewTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.project = self.root / "project"
         self.project.mkdir()
         fixture(self.project)
@@ -230,6 +230,47 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(before, review.snapshot(self.project))
         repo_git(self.project, "add", "calculator.py")
         self.assertNotEqual(before, review.snapshot(self.project))
+
+    def test_index_changes_during_snapshot_collection(self):
+        for intent_only in (True, False):
+            with self.subTest(intent_only=intent_only):
+                name = f"new-{intent_only}.py"
+                (self.project / name).touch()
+                before = review.snapshot(self.project)
+                git = review.git
+                injected = False
+
+                def concurrent_add(project, *args):
+                    nonlocal injected
+                    result = git(project, *args)
+                    if "--ita-visible-in-index" in args and not injected:
+                        injected = True
+                        repo_git(self.project, "add", *(["-N"] if intent_only else []), "--", name)
+                    return result
+
+                with patch.object(review, "git", side_effect=concurrent_add):
+                    after = review.snapshot(self.project)
+                self.assertTrue(injected)
+                self.assertEqual(after, review.snapshot(self.project))
+                self.assertEqual(intent_only, before == after)
+
+    def test_unstable_index_during_snapshot_fails_closed(self):
+        git = review.git
+        changes = 0
+
+        def change_index(project, *args):
+            nonlocal changes
+            result = git(project, *args)
+            if "--ita-visible-in-index" in args:
+                changes += 1
+                flag = "--assume-unchanged" if changes % 2 else "--no-assume-unchanged"
+                repo_git(self.project, "update-index", flag, "calculator.py")
+            return result
+
+        with patch.object(review, "git", side_effect=change_index):
+            with self.assertRaisesRegex(review.ReviewError, "index.*changed.*snapshot"):
+                review.snapshot(self.project)
+        self.assertEqual(3, changes)
 
     def test_usage_uses_latest_per_task_not_cumulative_events(self):
         records = [cost_event("a", 0.11), cost_event("a", 0.12), cost_event("a", 0.12),

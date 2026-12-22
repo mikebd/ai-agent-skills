@@ -17,7 +17,7 @@ class GitMCPTests(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.root = Path(directory.name)
+        self.root = Path(directory.name).resolve()
         self.project = self.root / "project"
         self.project.mkdir()
         fixture(self.project)
@@ -46,8 +46,8 @@ class GitMCPTests(unittest.TestCase):
     def test_history_and_worktree_scope(self):
         self.server = mcp.GitTools(self.project, paths=["calculator.py"])
         self.assertNotIn("extra.py", self.call("status"))
-        with self.assertRaises(mcp.GitReadError):
-            self.call("diff", path="extra.py")
+        with self.assertRaisesRegex(mcp.GitReadError, "outside the selected uncommitted review scope"):
+            self.call("diff", kind="unstaged", path="extra.py")
         self.assertIn("establish baseline", self.call("log", path=".gitignore"))
         with self.assertRaises(mcp.GitReadError):
             mcp.GitTools(self.project / "extra.py")
@@ -66,15 +66,19 @@ class GitMCPTests(unittest.TestCase):
         for tool, args in [("add", {}), ("commit", {}), ("status", {"repo_path": str(outside)}),
                            ("diff", {"args": ["--no-index", "/etc/passwd"]}),
                            ("diff", {"kind": "--output=pwned"}),
-                           ("diff", {"path": "../outside"}), ("diff", {"path": str(outside)}),
-                           ("diff", {"path": "link/file"}), ("show", {"revision": "--output=pwned"}),
+                           ("show", {"revision": "--output=pwned"}),
                            ("show", {"revision": "HEAD:../../other"}),
                            ("blame", {"path": ".git/config"}), ("blame", {"path": "link"}),
-                           ("diff", {"path": "metadata/config"}),
                            ("log", {"limit": True}), ("log", {"limit": 10000}),
                            ("blame", {"path": "calculator.py", "start_line": 2, "end_line": 1})]:
             with self.subTest(tool=tool, args=args), self.assertRaises(mcp.GitReadError):
                 self.server.call(tool, args)
+        for path, message in (("../outside", "Path must stay within"),
+                              (str(outside), "Path must stay within"),
+                              ("link/file", "Path escapes"),
+                              ("metadata/config", "Path resolves into Git metadata")):
+            with self.subTest(path=path), self.assertRaisesRegex(mcp.GitReadError, message):
+                self.call("diff", kind="unstaged", path=path)
 
     def test_dangerous_git_config_does_not_execute_programs(self):
         marker = self.root / "executed"

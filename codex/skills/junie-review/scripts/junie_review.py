@@ -66,6 +66,29 @@ def changes(project, paths=()):
 
 
 def snapshot(project):
+    # Git replaces the index atomically, but the separate read commands below
+    # can observe different versions. Retry only local snapshot collection,
+    # never the paid review. The index fingerprint is not part of the semantic
+    # snapshot, so cache refreshes and intent-to-add changes remain acceptable.
+    index_path = Path(os.fsdecode(git(project, "rev-parse", "--path-format=absolute",
+                                      "--git-path", "index").rstrip(b"\n")))
+    for _ in range(3):
+        before = index_version(index_path)
+        result = collect_snapshot(project)
+        if before == index_version(index_path):
+            return result
+    raise ReviewError("Git index repeatedly changed during snapshot collection.")
+
+
+def index_version(path):
+    try:
+        info = path.stat()
+    except FileNotFoundError:
+        return None
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def collect_snapshot(project):
     # The user's manual directory-diff workflow uses git add -N. Treat its
     # intent-to-add entries as untracked, not as staged empty blobs. Compare
     # real index entries and file contents, not transient index stat/cache bytes.

@@ -82,7 +82,10 @@ contents before and after each round. It ignores index stat/cache refreshes
 and treats intent-to-add markers (`git add -N`) as equivalent to untracked
 files. This permits concurrent manual visual diff preparation without warnings
 or an unnecessary paid retry, provided file contents and actual staging do not
-change. All other detected discrepancies halt the workflow; never automatically
+change. If the index changes during collection, the runner retries the local
+snapshot up to three total attempts to avoid mixing index versions. Persistent
+instability halts the workflow; no paid round is retried automatically.
+All other detected discrepancies halt the workflow; never automatically
 restore or reset the user's index. Junie must not inspect secret files or unrelated
 paths, run shell commands, or edit even ignored files. If local policy or
 trust prevents plan access, do not grant wider permissions automatically.
