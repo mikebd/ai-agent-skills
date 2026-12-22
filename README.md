@@ -110,6 +110,9 @@ Run:
 
 This copies `codex/skills` into `~/.codex/skills`.
 
+For independent implementation reviews with JetBrains Junie CLI, see the
+[junie-review skill guide](codex/skills/junie-review/README.md).
+
 ## Codex sync back
 
 Run:

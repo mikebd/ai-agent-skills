@@ -18,6 +18,9 @@ upload or indiscriminately display these artifacts, which can contain code.
 Omit `--plan` when no approved captured plan applies; repeat it for multiple
 applicable plans. Repeat `--path <repo-relative-file-or-directory>` to limit
 the review to a known subset. Omit `--path` to review all uncommitted changes.
+Use `--path=<path>` for a name beginning with `-`. Selected paths must remain
+inside the worktree and outside Git metadata, including after symlink resolution;
+the runner checks this before each round.
 `--message-file` is optional on start; use it for context or a review focus
 without supplying expected findings. On follow-up it is required; include
 dispositions, fixes, validation and requested read-only facts. Provide selected
@@ -67,18 +70,43 @@ tools. It does not change the user's global Junie settings. The normalized
 and log checks. `JUNIE_DATA`, when set, is retained separately to locate the
 managed CLI installation and updates.
 
-The dedicated reviewer profile grants only file-reading and search groups;
-default custom models, agents, commands, MCP servers, skills, hooks/config
+The dedicated reviewer profile grants file-reading and search groups and the
+bundled local `review-git` MCP server only. Default custom models, agents,
+commands, other MCP servers, skills, hooks/config
 and extensions are isolated for the run. It uses the existing global guidelines
 and current project guidance. It is not OS-level isolation: the live source
 tree and pre-existing local file permissions remain. Brave Mode does not
-replace the reviewer tool restrictions. The runner compares Git
-HEAD, index contents, tracked diff and non-ignored changed/untracked file
-contents before and after each round. A discrepancy halts the workflow; never
-automatically restore anything. Junie must not inspect secret files or unrelated
+replace the reviewer tool restrictions. The runner compares Git HEAD, branch,
+real index entries, staged changes and non-ignored changed/untracked file
+contents before and after each round. It ignores index stat/cache refreshes
+and treats intent-to-add markers (`git add -N`) as equivalent to untracked
+files. This permits concurrent manual visual diff preparation without warnings
+or an unnecessary paid retry, provided file contents and actual staging do not
+change. All other detected discrepancies halt the workflow; never automatically
+restore or reset the user's index. Junie must not inspect secret files or unrelated
 paths, run shell commands, or edit even ignored files. If local policy or
 trust prevents plan access, do not grant wider permissions automatically.
 Stop if the branch or HEAD changes between rounds.
+
+`review-git` exposes fixed, typed operations for status, staged/unstaged/
+combined diffs, local commit comparisons, log, show, blame and revision
+resolution. It is configured in the private run directory and bound to the
+current worktree. There is no repository-path argument, arbitrary command
+or arbitrary Git option. Status and working-tree diffs honor the selected
+review paths; committed history can be consulted when relevant. Responses
+are bounded and explicitly indicate truncation. No global MCP installation,
+new dependencies, Git permissions or additional approval are needed.
+
+The shared Git backend suppresses optional index writes, disables external
+diff/text conversion, filesystem monitors, hooks, signature checks, lazy
+fetches, Git transports, submodule recursion and command-bearing clean/process filters.
+The same backend is used for the runner's Git snapshots. Because filters
+are disabled, a checkout with content-transforming filters may show extra
+diffs; do not treat those alone as product changes. The server does not
+provide OS-level isolation or scan Git history for secrets. Only consult
+relevant non-sensitive history. If the server is unavailable, report that
+coverage gap and request specific evidence from Codex without enabling
+arbitrary shell tools or other MCP servers.
 
 If more than three rounds are needed, obtain explicit user approval and add
 `--extend` to the next `follow-up` command. Each use authorizes exactly one

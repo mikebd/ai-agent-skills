@@ -147,6 +147,27 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaises(review.ReviewError):
             self.run_fake()
 
+    def test_only_scoped_git_mcp_is_configured_for_the_round(self):
+        (self.project / "-notes.md").write_text("# review notes\n")
+        self.state["paths"] = ["calculator.py", "-notes.md"]
+        self.run_fake()
+        cmd = self.commands[0]
+        self.assertEqual("false", cmd[cmd.index("--mcp-default-locations") + 1])
+        directory = Path(cmd[cmd.index("--mcp-location") + 1])
+        config = json.loads((directory / "mcp.json").read_text())["mcpServers"]
+        self.assertEqual({"review-git"}, set(config))
+        args = config["review-git"]["args"]
+        self.assertEqual(["-I", "-B"], args[:2])
+        self.assertEqual([f"--project={self.project}", "--path=calculator.py", "--path=-notes.md"], args[3:])
+        request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                   "params": {"name": "status", "arguments": {}}}
+        result = subprocess.run([config["review-git"]["command"], *args], input=json.dumps(request) + "\n",
+                                text=True, capture_output=True, timeout=30, check=True)
+        reply = json.loads(result.stdout)["result"]
+        self.assertFalse(reply["isError"])
+        self.assertIn("-notes.md", reply["content"][0]["text"])
+        self.assertNotIn("extra.py", reply["content"][0]["text"])
+
     def test_abort_wrong_primary_model_even_with_correct_settings(self):
         def mismatch(*args, **kwargs):
             code = self.fake_execute(*args, **kwargs)
@@ -169,6 +190,46 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(review.ReviewError, "Worktree or Git index changed"):
             self.run_fake(execute=edit)
         self.assertEqual("unexpected mutation\n", (self.project / "extra.py").read_text())
+
+    def test_intent_to_add_during_review_is_not_a_content_change(self):
+        (self.project / "empty-new.py").touch()
+        before = review.snapshot(self.project)
+        def manual_compare(*args, **kwargs):
+            code = self.fake_execute(*args, **kwargs)
+            if "--json-output-file" in args[0]:
+                repo_git(self.project, "add", "-N", ".")
+            return code
+        self.assertEqual("Finding F1", self.run_fake(execute=manual_compare))
+        self.assertEqual(before, review.snapshot(self.project))
+        self.assertIn(b" A extra.py", repo_git(self.project, "status", "--porcelain=v1").stdout)
+        self.assertEqual(b"", repo_git(self.project, "diff", "--cached").stdout)
+
+    def test_intent_to_add_does_not_hide_file_changes_or_real_staging(self):
+        before = review.snapshot(self.project)
+        repo_git(self.project, "add", "-N", ".")
+        self.assertEqual(before, review.snapshot(self.project))
+        (self.project / "extra.py").write_text("# edited during review\n")
+        self.assertNotEqual(before, review.snapshot(self.project))
+        (self.project / "extra.py").write_text("# new file\n")
+        repo_git(self.project, "add", "extra.py")
+        self.assertNotEqual(before, review.snapshot(self.project))
+        self.assertNotEqual(before["index"], review.snapshot(self.project)["index"])
+
+    def test_staged_empty_file_is_not_an_intent_to_add_marker(self):
+        (self.project / "empty.py").touch()
+        before = review.snapshot(self.project)
+        repo_git(self.project, "add", "-N", "empty.py")
+        self.assertEqual(before, review.snapshot(self.project))
+        repo_git(self.project, "add", "empty.py")
+        self.assertNotEqual(before, review.snapshot(self.project))
+
+    def test_intent_to_add_for_path_removed_from_index(self):
+        repo_git(self.project, "rm", "--cached", "calculator.py")
+        before = review.snapshot(self.project)
+        repo_git(self.project, "add", "-N", "calculator.py")
+        self.assertEqual(before, review.snapshot(self.project))
+        repo_git(self.project, "add", "calculator.py")
+        self.assertNotEqual(before, review.snapshot(self.project))
 
     def test_usage_uses_latest_per_task_not_cumulative_events(self):
         records = [cost_event("a", 0.11), cost_event("a", 0.12), cost_event("a", 0.12),
@@ -371,10 +432,22 @@ class ReviewTests(unittest.TestCase):
 
     def test_validate_paths_rejects_escape(self):
         (self.project / "outside").symlink_to(self.root)
+        (self.project / "metadata").symlink_to(self.project / ".git")
         review.validate_paths(self.project, ["calculator.py", "new/child"])
-        for path in ("", "../other", str(self.root), "outside/child"):
+        for path in ("", "../other", str(self.root), "outside/child", "outside", ".git/config",
+                     "metadata/config", "bad\nname", "bad\rname", "bad\0name"):
             with self.subTest(path=path), self.assertRaises(review.ReviewError):
                 review.validate_paths(self.project, [path])
+
+    def test_round_revalidates_scope_before_junie_invocation(self):
+        self.state["paths"] = ["extra.py"]
+        self.run_fake()
+        (self.project / "extra.py").unlink()
+        (self.project / "extra.py").symlink_to(self.root / "outside")
+        with self.assertRaises(review.ReviewError):
+            self.run_fake(execute=Mock(side_effect=AssertionError("Junie must not be invoked")))
+        self.assertEqual(1, self.state["round"])
+        self.assertFalse(self.state["failed"])
 
     def test_normalized_home_retains_managed_data_and_strips_overrides(self):
         with patch.dict(os.environ, {"JUNIE_HOME": "", "JUNIE_DATA": str(self.root / "managed"),

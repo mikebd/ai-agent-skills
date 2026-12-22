@@ -18,6 +18,8 @@ user's interactive session.
   untracked changes. Do not stage or alter the index. If the patch includes
   unrelated work, keep it out of the review and fixes; stop for clarification
   when a safe scope cannot be identified. The helper accepts explicit paths.
+  The user may run a visual diff workflow using `git add -N` during review;
+  intent-to-add markers alone are not staged content or a reason to interrupt.
 - When Branch Context is enabled, resolve it according to `BRANCH_CONTEXT.md`,
   including fallback and done lanes. Read the effective context and select the
   captured approved implementation plan(s) that actually governed the patch;
@@ -48,8 +50,9 @@ Junie's startup/session persistence and network access normally require
 elevated execution. Invoke the installed runner directly by its absolute
 executable path and request a reusable approval for that path alone, as
 described in the runner reference. Do not widen launcher or agent permissions.
-Junie cannot execute Git commands: supply narrowly scoped,
-read-only Git evidence if it needs history.
+Junie can inspect local Git directly via the dedicated `review-git` MCP
+tools, but has no arbitrary shell or Git write access. Supply narrowly
+scoped additional evidence if the tools cannot provide it.
 
 1. Start one independent review, giving the approved plan path(s) and review
    scope, without telling Junie what Codex expects it to conclude. Ask it to
