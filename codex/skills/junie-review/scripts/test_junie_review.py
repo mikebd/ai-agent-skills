@@ -40,9 +40,9 @@ def model_event(task, model=review.MODEL):
             "agent": {"kind": "MainAgent"}, "snapshot": {"model": model}}}}
 
 
-def cost_event(task, cost):
+def cost_event(task, cost, unit="USD"):
     return {"taskId": task, "completion": {"taskCostUsd": cost, "quota": {
-        "type": "example.TaskQuotaSnapshot.JetBrains", "balanceUnit": "USD"}}}
+        "type": "example.TaskQuotaSnapshot.JetBrains", "balanceUnit": unit}}}
 
 
 def catalog():
@@ -311,6 +311,28 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual("complete", review.usage(records, 2)["status"])
         self.assertEqual("partial", review.usage(records, 3)["status"])
         self.assertEqual("unavailable", review.usage([], 1)["status"])
+
+    def test_usage_accepts_credits_quota_units(self):
+        # The quota balance unit may change between rounds; taskCostUsd
+        # remains a USD amount in both record formats.
+        records = [cost_event("a", 0.12), cost_event("b", 0.20, "CREDITS"),
+                   cost_event("b", 0.23, "CREDITS"), cost_event("b", 0.23, "CREDITS")]
+        self.assertEqual({"estimated_credits": 0.35, "completed_tasks_with_cost": 2,
+                          "status": "complete"}, review.usage(records, 2))
+        self.assertEqual({"estimated_credits": 0.23, "completed_tasks_with_cost": 1,
+                          "status": "complete"}, review.usage(records[1:], 1))
+
+    def test_usage_rejects_unknown_quota_units_and_providers(self):
+        for unit in (None, "TOKENS", "credits", [], {}):
+            with self.subTest(unit=unit):
+                records = [cost_event("a", 0.12), cost_event("b", 0.23, unit)]
+                self.assertEqual({"estimated_credits": 0.12, "completed_tasks_with_cost": 1,
+                                  "status": "partial"}, review.usage(records, 2))
+        for unit in ("USD", "CREDITS"):
+            with self.subTest(unit=unit):
+                record = cost_event("a", 0.12, unit)
+                record["completion"]["quota"]["type"] = "example.TaskQuotaSnapshot.OtherProvider"
+                self.assertEqual("unavailable", review.usage([record], 1)["status"])
 
     def test_headless_completion_without_task_id(self):
         completion = cost_event("a", 0.12)

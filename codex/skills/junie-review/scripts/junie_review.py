@@ -334,9 +334,11 @@ def usage(records, attempted, *, history_complete=True):
     for item in completions.values():
         amount = item.get("taskCostUsd")
         quota = item.get("quota")
+        # Junie can report the remaining balance in USD or CREDITS;
+        # taskCostUsd is denominated in USD in either case.
         if (valid_cost(amount)
                 and isinstance(quota, dict)
-                and quota.get("balanceUnit") == "USD"
+                and quota.get("balanceUnit") in ("USD", "CREDITS")
                 and str(quota.get("type", "")).endswith(".JetBrains")):
             amounts.append(amount)
     try:
