@@ -56,9 +56,11 @@ execution logger, not matching text quoted in source or analytics. Junie can use
 internal helper models for routing, summarization and narration; this is not
 a substitute primary review model. If the CLI does not persist the required
 evidence, the round fails closed. Missing cost data alone does not invalidate
-a review. The runner sums the latest completion per distinct task and reports
+a review. The runner sums the latest `taskCostUsd` per distinct task and reports
 an estimated credit equivalent for JetBrains AI (one credit per USD), not a
-verified billing balance. Malformed or incomplete task history stops a
+verified billing balance. It accepts JetBrains quota records with either `USD`
+or `CREDITS` balance units; the balance itself is not used to calculate cost.
+Malformed or incomplete task history stops a
 follow-up before another paid round. Cost reporting retains the valid prefix
 of damaged history and labels incomplete accounting as partial or unavailable.
 
